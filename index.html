@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f6f8b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="獲得ペース">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>月間獲得ペース計算</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f5f8;--surface:#fff;--ink:#1a2333;--muted:#5d6b80;--line:#d9dfe8;--accent:#1f6f8b;--ok:#2a8a57;--warn:#b8741a;--track:#e3e8ef;--ghost:#b9d3dd}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121821;--surface:#1b2431;--ink:#eef2f7;--muted:#9aa8bb;--line:#2c394b;--accent:#5bb3d0;--ok:#5fcf93;--warn:#e6a54c;--track:#2a3646;--ghost:#35637a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121821;--surface:#1b2431;--ink:#eef2f7;--muted:#9aa8bb;--line:#2c394b;--accent:#5bb3d0;--ok:#5fcf93;--warn:#e6a54c;--track:#2a3646;--ghost:#35637a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.6}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.25rem;margin:4px 0 2px}
+.sub{margin:0 0 18px;color:var(--muted);font-size:.85rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+input{width:100%;font:inherit;font-size:1.05rem;font-weight:500;padding:9px 6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+#target{text-align:left;padding:10px 12px;font-size:1.1rem}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0 6px;min-width:330px}
+th{font-size:.72rem;font-weight:500;color:var(--muted);text-align:center;padding:0 2px}
+td{padding:0 3px}
+td.wk{font-weight:700;font-size:.85rem;white-space:nowrap}
+td.r{font-size:.8rem;color:var(--muted);text-align:center;white-space:nowrap}
+.hero .lead{font-size:.85rem;color:var(--muted);margin:0}
+.hero .big{font-size:3rem;font-weight:700;line-height:1.1;margin:4px 0 0;letter-spacing:-.02em}
+.hero .big small{font-size:1rem;font-weight:500;color:var(--muted);margin-left:4px}
+.msg{margin:10px 0 16px;font-weight:500}.msg.ok{color:var(--ok)}.msg.warn{color:var(--warn)}
+.bar{position:relative;height:18px;border-radius:9px;background:var(--track);overflow:hidden}
+.fill,.ghost{position:absolute;left:0;top:0;bottom:0;border-radius:9px}
+.ghost{background:var(--ghost)}.fill{background:var(--accent)}
+.tick{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink);border-radius:2px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:.75rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+dl{margin:0;display:grid;grid-template-columns:1fr auto}
+dt,dd{margin:0;padding:11px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--muted);font-size:.9rem}dd{font-weight:700;font-size:1.05rem;text-align:right}
+dl>:nth-last-child(-n+2){border-bottom:0}
+.note{font-size:.75rem;color:var(--muted);margin:0}
+button{font:inherit;background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:8px 14px;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.fill,.ghost{transition:width .25s ease}}
+</style>
+</head>
+<body>
+<main>
+<h1>月間獲得ペース計算</h1>
+<p class="sub">目標と、週ごとの数字を入れると、着地予想まで出ます。</p>
+
+<section class="card">
+  <label for="target">今月の目標件数</label>
+  <input id="target" type="number" inputmode="decimal" min="0" step="1" placeholder="例 10">
+</section>
+
+<section class="card">
+  <div class="wrap">
+  <table>
+    <thead><tr><th></th><th>予定<br>稼働日</th><th>消化<br>稼働日</th><th>獲得<br>件数</th><th>商談数<br>(任意)</th><th>1稼働<br>あたり</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <p class="note" style="margin-top:8px">予定稼働日は月初に決めた日数、消化稼働日はここまでに働いた日数です。まだ始まっていない週は予定稼働日だけ入れてください。</p>
+</section>
+
+<section class="card hero" aria-live="polite">
+  <p class="lead">今のペースでの予想着地</p>
+  <p class="big"><span id="proj">–</span><small>件</small></p>
+  <p class="msg" id="msg">数字を入力してください。</p>
+  <div class="bar" role="img" aria-label="目標に対する進捗">
+    <div class="ghost" id="ghost" style="width:0%"></div>
+    <div class="fill" id="fill" style="width:0%"></div>
+    <div class="tick" id="tick" style="left:100%"></div>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--accent)"></i>現在の獲得</span>
+    <span><i style="background:var(--ghost)"></i>予想着地</span>
+    <span><i style="background:var(--ink)"></i>目標</span>
+  </div>
+</section>
+
+<section class="card">
+<dl>
+  <dt>目標達成率</dt><dd id="rate">–</dd>
+  <dt>残り件数</dt><dd id="need">–</dd>
+  <dt>残り稼働日数</dt><dd id="remain">–</dd>
+  <dt>生産性(1稼働あたり)</dt><dd id="pace">–</dd>
+  <dt>目標に必要なペース(1稼働あたり)</dt><dd id="req">–</dd>
+  <dt>目標との差(予想着地 − 目標)</dt><dd id="gap">–</dd>
+  <dt>成約率(獲得 ÷ 商談数)</dt><dd id="cvr">–</dd>
+  <dt>目標まで必要な商談数(今の成約率)</dt><dd id="needmeet">–</dd>
+  <dt>残り週数</dt><dd id="wremain">–</dd>
+  <dt>週あたりの生産性(実績平均)</dt><dd id="wpace">–</dd>
+  <dt>目標に必要な週あたり件数</dt><dd id="wreq">–</dd>
+</dl>
+</section>
+
+<p class="note">予想着地 = 獲得件数 + 生産性 × 残り稼働日数。入力した数字はこの端末のブラウザに保存されます。</p>
+<p style="margin-top:14px"><button type="button" id="reset">入力をクリア</button></p>
+</main>
+<script>
+(function(){
+var KEY="gain-tracker-v2",W=4,F=["p","d","g","m"],ids=["target"],$=function(i){return document.getElementById(i)};
+var h="";for(var i=0;i<W;i++){h+='<tr><td class="wk">第'+(i+1)+'週</td>';F.forEach(function(f){var id=f+i;ids.push(id);h+='<td><input id="'+id+'" type="number" inputmode="decimal" min="0" step="'+(f=="g"||f=="m"?1:0.5)+'" aria-label="第'+(i+1)+'週 '+({p:"予定稼働日",d:"消化稼働日",g:"獲得件数",m:"商談数"})[f]+'"></td>'});h+='<td class="r" id="r'+i+'">–</td></tr>'}
+$("rows").innerHTML=h;
+var O=["proj","msg","rate","need","remain","pace","req","gap","cvr","needmeet","wremain","wpace","wreq"];
+var X=["proj","rate","need","remain","pace","req","gap","cvr","needmeet","wremain","wpace","wreq"];
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||"null");if(d)ids.forEach(function(i){if(d[i]!==undefined)$(i).value=d[i]})}catch(e){}}
+function save(){try{var d={};ids.forEach(function(i){d[i]=$(i).value});localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function num(i){var v=parseFloat($(i).value);return isFinite(v)&&v>=0?v:null}
+function f1(x){return(Math.round(x*10)/10).toString()}
+function dash(){X.forEach(function(k){$(k).textContent="–"});$("fill").style.width="0%";$("ghost").style.width="0%";$("tick").style.left="100%"}
+function calc(){
+var t=num("target"),p=0,d=0,g=0,m=0,anyM=false,rw=0,dw=0,bad=false,msg=$("msg");msg.className="msg";
+for(var i=0;i<W;i++){var pi=num("p"+i)||0,di=num("d"+i)||0,gi=num("g"+i)||0,mi=num("m"+i);
+p+=pi;d+=di;g+=gi;if(mi!==null){m+=mi;anyM=true}
+if(di>pi)bad=true;if(di>0)dw++;if(pi>di)rw++;
+$("r"+i).textContent=di>0?f1(gi/di)+"件":"–"}
+if(t===null||p===0){dash();msg.textContent="目標件数と、予定稼働日を入力してください。";return}
+if(bad){dash();msg.textContent="消化稼働日が予定稼働日を超えている週があります。";msg.className="msg warn";return}
+var remain=p-d,pace=d>0?g/d:0,proj=g+pace*remain,need=Math.max(0,t-g),req=remain>0?need/remain:null,gap=proj-t;
+$("proj").textContent=f1(proj);
+$("rate").textContent=t>0?f1(g/t*100)+"%":"–";
+$("need").textContent=f1(need)+"件";
+$("remain").textContent=f1(remain)+"日";
+$("pace").textContent=d>0?f1(pace)+"件/日":"–";
+$("req").textContent=req===null?(need>0?"稼働日数なし":"達成済み"):f1(req)+"件/日";
+$("gap").textContent=(gap>=0?"+":"")+f1(gap)+"件";
+$("cvr").textContent=anyM&&m>0?f1(g/m*100)+"%":"–";
+$("needmeet").textContent=anyM&&m>0&&g>0?(need===0?"達成済み":Math.ceil(need*m/g)+"商談"):"–";
+$("wremain").textContent=rw+"週";
+$("wpace").textContent=dw>0?f1(g/dw)+"件/週":"–";
+$("wreq").textContent=rw>0?f1(need/rw)+"件/週":(need>0?"稼働日数なし":"達成済み");
+if(g>=t&&t>0){msg.textContent="目標を達成しています。ここからは上積みです。";msg.className="msg ok"}
+else if(d===0){msg.textContent="稼働が始まると予想着地が出ます。"}
+else if(proj>=t){msg.textContent="このペースを保てば目標に届く見込みです。";msg.className="msg ok"}
+else if(remain===0){msg.textContent="稼働日数を使い切っています。目標まであと"+f1(need)+"件です。";msg.className="msg warn"}
+else{msg.textContent="このままだと約"+f1(-gap)+"件足りない見込みです。残りは1稼働あたり"+f1(req)+"件が必要です。";msg.className="msg warn"}
+var s=Math.max(t,proj,g,1);
+$("fill").style.width=Math.min(100,g/s*100)+"%";
+$("ghost").style.width=Math.min(100,proj/s*100)+"%";
+$("tick").style.left="calc("+Math.min(100,t/s*100)+"% - 1.5px)"}
+ids.forEach(function(i){$(i).addEventListener("input",function(){save();calc()})});
+$("reset").addEventListener("click",function(){ids.forEach(function(i){$(i).value=""});save();calc()});
+load();calc()})();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>
