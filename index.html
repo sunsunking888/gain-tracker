@@ -9,33 +9,44 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="獲得ペース">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>月間獲得ペース計算</title>
+<title>月間獲得ペース</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#f3f5f8;--surface:#fff;--ink:#1a2333;--muted:#5d6b80;--line:#d9dfe8;--accent:#1f6f8b;--ok:#2a8a57;--warn:#b8741a;--track:#e3e8ef;--ghost:#b9d3dd}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121821;--surface:#1b2431;--ink:#eef2f7;--muted:#9aa8bb;--line:#2c394b;--accent:#5bb3d0;--ok:#5fcf93;--warn:#e6a54c;--track:#2a3646;--ghost:#35637a}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#121821;--surface:#1b2431;--ink:#eef2f7;--muted:#9aa8bb;--line:#2c394b;--accent:#5bb3d0;--ok:#5fcf93;--warn:#e6a54c;--track:#2a3646;--ghost:#35637a}
+--bg:#f3f5f8;--surface:#fff;--ink:#1a2333;--muted:#5d6b80;--line:#d9dfe8;--accent:#1f6f8b;--tint:#d8eaf1;--ok:#2a8a57;--warn:#b8741a;--track:#e3e8ef;--ghost:#b9d3dd}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121821;--surface:#1b2431;--ink:#eef2f7;--muted:#9aa8bb;--line:#2c394b;--accent:#5bb3d0;--tint:#23475a;--ok:#5fcf93;--warn:#e6a54c;--track:#2a3646;--ghost:#35637a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121821;--surface:#1b2431;--ink:#eef2f7;--muted:#9aa8bb;--line:#2c394b;--accent:#5bb3d0;--tint:#23475a;--ok:#5fcf93;--warn:#e6a54c;--track:#2a3646;--ghost:#35637a}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.6}
-main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:1.25rem;margin:4px 0 2px}
-.sub{margin:0 0 18px;color:var(--muted);font-size:.85rem}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic",system-ui,sans-serif;line-height:1.6}
+main{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.2rem;margin:4px 0 10px}
+h2{font-size:.95rem;margin:0 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.nav strong{font-size:1.15rem}
 label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px}
-input{width:100%;font:inherit;font-size:1.05rem;font-weight:500;padding:9px 6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
-#target{text-align:left;padding:10px 12px;font-size:1.1rem}
+input[type=number]{width:100%;font:inherit;font-size:1.1rem;font-weight:500;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.wrap{overflow-x:auto}
-table{width:100%;border-collapse:separate;border-spacing:0 6px;min-width:330px}
-th{font-size:.72rem;font-weight:500;color:var(--muted);text-align:center;padding:0 2px}
-td{padding:0 3px}
-td.wk{font-weight:700;font-size:.85rem;white-space:nowrap}
-td.r{font-size:.8rem;color:var(--muted);text-align:center;white-space:nowrap}
+button{font:inherit;background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer}
+.chips{display:flex;gap:6px}
+.chips button{flex:1;padding:8px 0;color:var(--muted)}
+.chips button[aria-pressed=true]{background:var(--tint);color:var(--ink);border-color:var(--accent)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{font-size:.72rem;color:var(--muted);text-align:center}
+.cal button{padding:4px 0;height:56px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;background:var(--bg);font-size:.9rem;line-height:1.3;min-width:0}
+.cal button span{font-size:.68rem;color:var(--muted)}
+.cal button.has span{color:var(--accent);font-weight:700}
+.cal button.off{opacity:.5}
+.cal button.today{border:2px solid var(--accent)}
+.cal button.sel{background:var(--tint);border-color:var(--accent)}
+.cal i{visibility:hidden}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.sw{display:flex;align-items:center;gap:8px;font-size:1rem;color:var(--ink)}
+.sw input{width:22px;height:22px}
 .hero .lead{font-size:.85rem;color:var(--muted);margin:0}
 .hero .big{font-size:3rem;font-weight:700;line-height:1.1;margin:4px 0 0;letter-spacing:-.02em}
 .hero .big small{font-size:1rem;font-weight:500;color:var(--muted);margin-left:4px}
-.msg{margin:10px 0 16px;font-weight:500}.msg.ok{color:var(--ok)}.msg.warn{color:var(--warn)}
+.msg{margin:10px 0 14px;font-weight:500}.msg.ok{color:var(--ok)}.msg.warn{color:var(--warn)}
 .bar{position:relative;height:18px;border-radius:9px;background:var(--track);overflow:hidden}
 .fill,.ghost{position:absolute;left:0;top:0;bottom:0;border-radius:9px}
 .ghost{background:var(--ghost)}.fill{background:var(--accent)}
@@ -43,38 +54,48 @@ td.r{font-size:.8rem;color:var(--muted);text-align:center;white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:.75rem;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 dl{margin:0;display:grid;grid-template-columns:1fr auto}
-dt,dd{margin:0;padding:11px 0;border-bottom:1px solid var(--line)}
+dt,dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
 dt{color:var(--muted);font-size:.9rem}dd{font-weight:700;font-size:1.05rem;text-align:right}
 dl>:nth-last-child(-n+2){border-bottom:0}
-.note{font-size:.75rem;color:var(--muted);margin:0}
-button{font:inherit;background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:8px 14px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{font-weight:500;color:var(--muted);font-size:.72rem;text-align:right;padding:4px 2px;border-bottom:1px solid var(--line)}
+td{text-align:right;padding:7px 2px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+.note{font-size:.75rem;color:var(--muted);margin:8px 0 0}
 @media (prefers-reduced-motion:no-preference){.fill,.ghost{transition:width .25s ease}}
 </style>
 </head>
 <body>
 <main>
-<h1>月間獲得ペース計算</h1>
-<p class="sub">目標と、週ごとの数字を入れると、着地予想まで出ます。</p>
+<h1>月間獲得ペース</h1>
+<div class="nav"><button id="prev" aria-label="前の月">‹</button><strong id="ym"></strong><button id="next" aria-label="次の月">›</button></div>
 
 <section class="card">
-  <label for="target">今月の目標件数</label>
+  <label for="target">この月の目標件数</label>
   <input id="target" type="number" inputmode="decimal" min="0" step="1" placeholder="例 10">
+  <label style="margin-top:12px">休みの曜日(初期設定)</label>
+  <div class="chips" id="offs"></div>
 </section>
 
 <section class="card">
-  <div class="wrap">
-  <table>
-    <thead><tr><th></th><th>予定<br>稼働日</th><th>消化<br>稼働日</th><th>獲得<br>件数</th><th>商談数<br>(任意)</th><th>1稼働<br>あたり</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
+  <div class="cal" id="cal"></div>
+  <p class="note">日付をタップして入力します。昨日までの稼働日が「消化」として数えられ、今日以降は残りの稼働日になります。</p>
+</section>
+
+<section class="card" id="ed" hidden>
+  <h2 id="edt"></h2>
+  <label class="sw"><input id="ew" type="checkbox">この日は稼働する</label>
+  <div class="row">
+    <div><label for="eg">獲得件数</label><input id="eg" type="number" inputmode="decimal" min="0" step="1"></div>
+    <div><label for="em">商談数(任意)</label><input id="em" type="number" inputmode="decimal" min="0" step="1"></div>
   </div>
-  <p class="note" style="margin-top:8px">予定稼働日は月初に決めた日数、消化稼働日はここまでに働いた日数です。まだ始まっていない週は予定稼働日だけ入れてください。</p>
 </section>
 
 <section class="card hero" aria-live="polite">
   <p class="lead">今のペースでの予想着地</p>
   <p class="big"><span id="proj">–</span><small>件</small></p>
-  <p class="msg" id="msg">数字を入力してください。</p>
+  <p class="msg" id="msg"></p>
   <div class="bar" role="img" aria-label="目標に対する進捗">
     <div class="ghost" id="ghost" style="width:0%"></div>
     <div class="fill" id="fill" style="width:0%"></div>
@@ -91,56 +112,75 @@ button{font:inherit;background:none;border:1px solid var(--line);color:var(--mut
 <dl>
   <dt>目標達成率</dt><dd id="rate">–</dd>
   <dt>残り件数</dt><dd id="need">–</dd>
-  <dt>残り稼働日数</dt><dd id="remain">–</dd>
+  <dt>消化 / 残り稼働日数</dt><dd id="days">–</dd>
   <dt>生産性(1稼働あたり)</dt><dd id="pace">–</dd>
   <dt>目標に必要なペース(1稼働あたり)</dt><dd id="req">–</dd>
   <dt>目標との差(予想着地 − 目標)</dt><dd id="gap">–</dd>
   <dt>成約率(獲得 ÷ 商談数)</dt><dd id="cvr">–</dd>
   <dt>目標まで必要な商談数(今の成約率)</dt><dd id="needmeet">–</dd>
-  <dt>残り週数</dt><dd id="wremain">–</dd>
-  <dt>週あたりの生産性(実績平均)</dt><dd id="wpace">–</dd>
-  <dt>目標に必要な週あたり件数</dt><dd id="wreq">–</dd>
 </dl>
 </section>
 
+<section class="card"><h2>曜日別</h2>
+<table><thead><tr><th>曜日</th><th>稼働日数</th><th>獲得</th><th>1稼働あたり</th></tr></thead><tbody id="wd"></tbody></table></section>
+
+<section class="card"><h2>週別</h2>
+<table><thead><tr><th>週</th><th>稼働日数</th><th>獲得</th><th>1稼働あたり</th></tr></thead><tbody id="wk"></tbody></table></section>
+
 <p class="note">予想着地 = 獲得件数 + 生産性 × 残り稼働日数。入力した数字はこの端末のブラウザに保存されます。</p>
-<p style="margin-top:14px"><button type="button" id="reset">入力をクリア</button></p>
 </main>
 <script>
 (function(){
-var KEY="gain-tracker-v2",W=4,F=["p","d","g","m"],ids=["target"],$=function(i){return document.getElementById(i)};
-var h="";for(var i=0;i<W;i++){h+='<tr><td class="wk">第'+(i+1)+'週</td>';F.forEach(function(f){var id=f+i;ids.push(id);h+='<td><input id="'+id+'" type="number" inputmode="decimal" min="0" step="'+(f=="g"||f=="m"?1:0.5)+'" aria-label="第'+(i+1)+'週 '+({p:"予定稼働日",d:"消化稼働日",g:"獲得件数",m:"商談数"})[f]+'"></td>'});h+='<td class="r" id="r'+i+'">–</td></tr>'}
-$("rows").innerHTML=h;
-var O=["proj","msg","rate","need","remain","pace","req","gap","cvr","needmeet","wremain","wpace","wreq"];
-var X=["proj","rate","need","remain","pace","req","gap","cvr","needmeet","wremain","wpace","wreq"];
-function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||"null");if(d)ids.forEach(function(i){if(d[i]!==undefined)$(i).value=d[i]})}catch(e){}}
-function save(){try{var d={};ids.forEach(function(i){d[i]=$(i).value});localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
-function num(i){var v=parseFloat($(i).value);return isFinite(v)&&v>=0?v:null}
+var KEY="gain-tracker-v3",DW=["日","月","火","水","木","金","土"],S={t:{},days:{},off:[0,6]},
+now=new Date(),T0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),V={y:now.getFullYear(),m:now.getMonth()},sel=null,
+$=function(i){return document.getElementById(i)};
+try{var L=JSON.parse(localStorage.getItem(KEY)||"null");if(L)S=L}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function pad(n){return(n<10?"0":"")+n}
+function key(y,m,d){return y+"-"+pad(m+1)+"-"+pad(d)}
 function f1(x){return(Math.round(x*10)/10).toString()}
-function dash(){X.forEach(function(k){$(k).textContent="–"});$("fill").style.width="0%";$("ghost").style.width="0%";$("tick").style.left="100%"}
+function isWork(k,dow){var r=S.days[k];if(r&&r.w===1)return true;if(r&&r.w===0)return false;return S.off.indexOf(dow)<0}
+function mkey(){return V.y+"-"+pad(V.m+1)}
+function chips(){$("offs").innerHTML=DW.map(function(n,i){return'<button type="button" data-d="'+i+'" aria-pressed="'+(S.off.indexOf(i)>=0)+'">'+n+'</button>'}).join("")}
+function cal(){
+var N=new Date(V.y,V.m+1,0).getDate(),f0=new Date(V.y,V.m,1).getDay(),h=DW.map(function(n){return'<div class="dow">'+n+'</div>'}).join(""),i;
+for(i=0;i<f0;i++)h+='<i></i>';
+for(var d=1;d<=N;d++){var k=key(V.y,V.m,d),dow=new Date(V.y,V.m,d).getDay(),w=isWork(k,dow),r=S.days[k]||{},
+c=(w?"":"off ")+(new Date(V.y,V.m,d).getTime()===T0.getTime()?"today ":"")+(k===sel?"sel ":"")+(r.g!==undefined?"has":""),
+s=r.g!==undefined?r.g+"件":(w?"":"休");
+h+='<button type="button" class="'+c+'" data-k="'+k+'"><b>'+d+'</b><span>'+s+'</span></button>'}
+$("cal").innerHTML=h;
+$("ym").textContent=V.y+"年"+(V.m+1)+"月";
+var t=S.t[mkey()];$("target").value=t===undefined?"":t}
 function calc(){
-var t=num("target"),p=0,d=0,g=0,m=0,anyM=false,rw=0,dw=0,bad=false,msg=$("msg");msg.className="msg";
-for(var i=0;i<W;i++){var pi=num("p"+i)||0,di=num("d"+i)||0,gi=num("g"+i)||0,mi=num("m"+i);
-p+=pi;d+=di;g+=gi;if(mi!==null){m+=mi;anyM=true}
-if(di>pi)bad=true;if(di>0)dw++;if(pi>di)rw++;
-$("r"+i).textContent=di>0?f1(gi/di)+"件":"–"}
-if(t===null||p===0){dash();msg.textContent="目標件数と、予定稼働日を入力してください。";return}
-if(bad){dash();msg.textContent="消化稼働日が予定稼働日を超えている週があります。";msg.className="msg warn";return}
-var remain=p-d,pace=d>0?g/d:0,proj=g+pace*remain,need=Math.max(0,t-g),req=remain>0?need/remain:null,gap=proj-t;
+var N=new Date(V.y,V.m+1,0).getDate(),f0=new Date(V.y,V.m,1).getDay(),t=S.t[mkey()],
+tot=0,done=0,g=0,m=0,anyM=false,wd=[],wk=[],i,d;
+for(i=0;i<7;i++)wd.push({n:0,tot:0,g:0});
+for(d=1;d<=N;d++){var dt=new Date(V.y,V.m,d),k=key(V.y,V.m,d),dow=dt.getDay(),r=S.days[k]||{},w=isWork(k,dow),
+gi=r.g||0,wi=Math.floor((f0+d-1)/7),has=r.g!==undefined||r.m!==undefined;
+if(!wk[wi])wk[wi]={a:d,b:d,tot:0,n:0,g:0};wk[wi].b=d;
+g+=gi;if(r.m!==undefined){m+=r.m;anyM=true}
+if(w){tot++;wd[dow].tot++;wk[wi].tot++;
+if(dt<T0||has){done++;wd[dow].n++;wk[wi].n++}}
+wd[dow].g+=gi;wk[wi].g+=gi}
+var remain=tot-done,pace=done>0?g/done:0,proj=g+pace*remain,msg=$("msg");msg.className="msg";
+function tb(a){return a.map(function(x){return'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+x[3]+'</td></tr>'}).join("")}
+$("wd").innerHTML=tb(wd.map(function(x,i){return[DW[i],x.n+" / "+x.tot,x.g,x.n>0?f1(x.g/x.n):"–"]}));
+$("wk").innerHTML=tb(wk.map(function(x,i){return["第"+(i+1)+"週 "+(V.m+1)+"/"+x.a+"–"+x.b,x.n+" / "+x.tot,x.g,x.n>0?f1(x.g/x.n):"–"]}));
+$("days").textContent=done+"日 / "+remain+"日";
+$("pace").textContent=done>0?f1(pace)+"件/日":"–";
+$("cvr").textContent=anyM&&m>0?f1(g/m*100)+"%":"–";
+if(t===undefined||t===null){["proj","rate","need","req","gap","needmeet"].forEach(function(k){$(k).textContent="–"});
+msg.textContent="この月の目標件数を入力してください。";$("fill").style.width="0%";$("ghost").style.width="0%";$("tick").style.left="100%";return}
+var need=Math.max(0,t-g),req=remain>0?need/remain:null,gap=proj-t;
 $("proj").textContent=f1(proj);
 $("rate").textContent=t>0?f1(g/t*100)+"%":"–";
 $("need").textContent=f1(need)+"件";
-$("remain").textContent=f1(remain)+"日";
-$("pace").textContent=d>0?f1(pace)+"件/日":"–";
 $("req").textContent=req===null?(need>0?"稼働日数なし":"達成済み"):f1(req)+"件/日";
 $("gap").textContent=(gap>=0?"+":"")+f1(gap)+"件";
-$("cvr").textContent=anyM&&m>0?f1(g/m*100)+"%":"–";
 $("needmeet").textContent=anyM&&m>0&&g>0?(need===0?"達成済み":Math.ceil(need*m/g)+"商談"):"–";
-$("wremain").textContent=rw+"週";
-$("wpace").textContent=dw>0?f1(g/dw)+"件/週":"–";
-$("wreq").textContent=rw>0?f1(need/rw)+"件/週":(need>0?"稼働日数なし":"達成済み");
 if(g>=t&&t>0){msg.textContent="目標を達成しています。ここからは上積みです。";msg.className="msg ok"}
-else if(d===0){msg.textContent="稼働が始まると予想着地が出ます。"}
+else if(done===0){msg.textContent="稼働が始まると予想着地が出ます。必要ペースは下で確認できます。"}
 else if(proj>=t){msg.textContent="このペースを保てば目標に届く見込みです。";msg.className="msg ok"}
 else if(remain===0){msg.textContent="稼働日数を使い切っています。目標まであと"+f1(need)+"件です。";msg.className="msg warn"}
 else{msg.textContent="このままだと約"+f1(-gap)+"件足りない見込みです。残りは1稼働あたり"+f1(req)+"件が必要です。";msg.className="msg warn"}
@@ -148,9 +188,26 @@ var s=Math.max(t,proj,g,1);
 $("fill").style.width=Math.min(100,g/s*100)+"%";
 $("ghost").style.width=Math.min(100,proj/s*100)+"%";
 $("tick").style.left="calc("+Math.min(100,t/s*100)+"% - 1.5px)"}
-ids.forEach(function(i){$(i).addEventListener("input",function(){save();calc()})});
-$("reset").addEventListener("click",function(){ids.forEach(function(i){$(i).value=""});save();calc()});
-load();calc()})();
+function fill(){
+if(!sel){$("ed").hidden=true;return}
+var p=sel.split("-"),dow=new Date(+p[0],+p[1]-1,+p[2]).getDay(),r=S.days[sel]||{};
+$("ed").hidden=false;$("edt").textContent=(+p[1])+"月"+(+p[2])+"日("+DW[dow]+")";
+$("ew").checked=isWork(sel,dow);$("eg").value=r.g===undefined?"":r.g;$("em").value=r.m===undefined?"":r.m}
+function setDay(f,v){
+var r=S.days[sel]||{};if(v===null)delete r[f];else r[f]=v;
+if(Object.keys(r).length)S.days[sel]=r;else delete S.days[sel];save();cal();calc()}
+function numOf(el){var v=parseFloat(el.value);return isFinite(v)&&v>=0?v:null}
+$("cal").addEventListener("click",function(e){var b=e.target.closest("button[data-k]");if(!b)return;sel=b.dataset.k;cal();fill()});
+$("offs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var d=+b.dataset.d,i=S.off.indexOf(d);
+if(i>=0)S.off.splice(i,1);else S.off.push(d);save();chips();cal();calc();fill()});
+$("target").addEventListener("input",function(){var v=numOf($("target"));if(v===null)delete S.t[mkey()];else S.t[mkey()]=v;save();calc()});
+$("ew").addEventListener("change",function(){var p=sel.split("-"),dow=new Date(+p[0],+p[1]-1,+p[2]).getDay(),def=S.off.indexOf(dow)<0,c=$("ew").checked;
+setDay("w",c===def?null:(c?1:0))});
+$("eg").addEventListener("input",function(){setDay("g",numOf($("eg")))});
+$("em").addEventListener("input",function(){setDay("m",numOf($("em")))});
+function go(n){V.m+=n;if(V.m<0){V.m=11;V.y--}if(V.m>11){V.m=0;V.y++}sel=null;cal();fill();calc()}
+$("prev").addEventListener("click",function(){go(-1)});$("next").addEventListener("click",function(){go(1)});
+chips();cal();fill();calc()})();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
 </body>
